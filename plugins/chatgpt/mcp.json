@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "lamatic": {
+      "type": "streamable-http",
+      "url": "https://mcp.lamatic.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://auth.lamatic.ai/oauth/authorize",
+            "tokenUrl": "https://auth.lamatic.ai/oauth/token",
+            "registrationUrl": "https://auth.lamatic.ai/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

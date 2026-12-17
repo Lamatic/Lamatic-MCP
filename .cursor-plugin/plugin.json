@@ -1,0 +1,23 @@
+{
+  "name": "lamatic",
+  "version": "4.2.0",
+  "description": "Build, deploy, run and debug Lamatic agent flows from your AI assistant, with answers grounded in the Lamatic docs.",
+  "author": {
+    "name": "Lamatic"
+  },
+  "homepage": "https://lamatic.ai/docs/mcp",
+  "repository": "https://github.com/Lamatic/Lamatic-MCP",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "agents",
+    "agentic workflows",
+    "AI orchestration",
+    "low-code",
+    "flows",
+    "RAG",
+    "automation",
+    "deploy"
+  ],
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,12 @@
+---
+description: Guidelines for using the Lamatic MCP server to look up docs, inspect flows, run workflows, manage credentials safely, and diagnose failures.
+alwaysApply: false
+---
+
+When working with Lamatic via the Lamatic MCP server:
+
+1. **Ground Lamatic answers in docs**: Call `docs` (`search`, then `read`) before answering questions about Lamatic nodes, triggers, integrations, or limits from memory.
+2. **Check access once up front**: Call `auth_status` once before running, creating, editing, or deploying flows so you know the active organization, role, and granted scopes. Use `projects(action: "list")` to resolve project IDs before project-scoped calls.
+3. **Confirm before deploying**: Always show the user what will be published (flow name, ID, and node summary) and ask for explicit confirmation before calling `deploy`. Pass explicit `flowIds` to `deploy` so unrelated draft flows are not republished.
+4. **Never ask for secrets or credentials in chat**: Never ask the user to paste API keys, personal access tokens, or model credentials into chat. Use `create_model_credential` or `setup_secret` to generate a secure Lamatic Studio link instead.
+5. **Diagnose failed runs from logs first**: When a flow run fails, call `logs(action: "list")` and `logs(action: "trace", requestId: ...)` and report the failing node and its error message before proposing edits.
