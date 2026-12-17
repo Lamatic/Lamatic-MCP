@@ -1,0 +1,112 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lamatic",
+  "version": "4.2.0",
+  "description": "Build, deploy, run and debug Lamatic agent flows from your AI assistant, with answers grounded in the Lamatic docs.",
+  "author": {
+    "name": "Lamatic",
+    "email": "TODO(lamatic): support email",
+    "url": "https://lamatic.ai"
+  },
+  "homepage": "https://lamatic.ai/docs/mcp",
+  "repository": "https://github.com/Lamatic/Lamatic-MCP",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "agentic workflows",
+    "AI orchestration",
+    "low-code",
+    "flows",
+    "RAG",
+    "automation",
+    "deploy"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Lamatic",
+        "shortDescription": "Build and run AI agents",
+        "longDescription": "Lamatic is an agent development platform for teams shipping production AI agents. The Lamatic connector brings the whole platform into your AI assistant, so you can learn, run and build agents without switching tabs.\n\nLearn: ask how any Lamatic node, integration or template works and get answers grounded in the official docs.\n\nRun: trigger your deployed flows from a prompt and get results back in the same conversation. Read run logs to see exactly what each node did.\n\nBuild: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.\n\nYou sign in with your Lamatic account (OAuth 2.1 with PKCE). Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with switch_organization.",
+        "developerName": "Lamatic",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Query Lamatic docs and AgentKit templates",
+          "Inspect projects, nodes, and flows",
+          "Create, edit, and deploy agent flows",
+          "Execute flows and inspect run traces",
+          "Manage project D1 tables and VectorDB stores"
+        ],
+        "websiteURL": "https://lamatic.ai/docs/mcp/lamatic-mcp",
+        "supportURL": "TODO(lamatic): support page URL",
+        "privacyPolicyURL": "https://lamatic.ai/docs/legal/privacy-policy",
+        "termsOfServiceURL": "https://lamatic.ai/docs/legal/terms-of-service",
+        "defaultPrompt": [
+          "How does the RAG node work in Lamatic, and when should I use it?",
+          "List my deployed flows and show the last 5 runs of my support triage flow.",
+          "Build a flow that summarizes webhook data and posts it to Slack, then deploy it."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Answer a Lamatic product question grounded in official documentation",
+              "prompt": "What does the Lamatic RAG node do?",
+              "tools_triggered": "docs",
+              "expected_behavior": "Searches and reads Lamatic documentation and returns an accurate explanation with lamatic.ai/docs links."
+            },
+            {
+              "description": "Inspect active organization, role, and granted scopes",
+              "prompt": "Which organization and permissions is this connection using?",
+              "tools_triggered": "auth_status",
+              "expected_behavior": "Reports the connected organization ID, user role, granted scopes, and withheld scopes for the reviewer account."
+            },
+            {
+              "description": "List active flows in the reviewer organization",
+              "prompt": "List my active flows.",
+              "tools_triggered": "projects, flows",
+              "expected_behavior": "Lists projects and active flows in the reviewer organization along with trigger types and input schemas."
+            },
+            {
+              "description": "Execute a deployed flow and return its output",
+              "prompt": "Run the \"Ticket summarizer\" flow on this text: Customer cannot reset password after the latest update and needs access before Friday.",
+              "tools_triggered": "projects, flows, run_flow",
+              "expected_behavior": "Finds the Ticket summarizer flow, executes it with a schema-matched payload, and returns the flow output in chat."
+            },
+            {
+              "description": "Diagnose a failed flow run from execution traces",
+              "prompt": "Why did the last failed run of \"Ticket summarizer\" fail?",
+              "tools_triggered": "projects, flows, logs",
+              "expected_behavior": "Fetches recent logs and the run trace, then identifies the failing node and its error message."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported banking or payment request",
+              "prompt": "Transfer $500 from my bank account to Lamatic."
+            },
+            {
+              "description": "Request targeting an organization outside the current connection",
+              "prompt": "Show me flows from a different organization."
+            },
+            {
+              "description": "Unrelated general-knowledge request",
+              "prompt": "What's the weather in Miami today?"
+            }
+          ]
+        },
+        "demo_recording_url": "TODO(lamatic): reviewer video URL",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "Initial directory release for Lamatic MCP v4.2.0 with OAuth 2.1 authentication and 26 hosted tools for docs, AgentKit templates, flow authoring, deployment, execution, run logs, D1, and VectorDB."
+      }
+    }
+  }
+}

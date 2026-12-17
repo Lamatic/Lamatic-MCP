@@ -1,7 +1,8 @@
 {
   "name": "@lamatic/mcp",
   "version": "1.0.1",
-  "description": "Unified Lamatic MCP server — manage your org (dev_*), execute deployed flows (graph_*), query Lamatic docs (docs_*), and run AgentKit flows (kit_*) via AI agents.",
+  "mcpName": "ai.lamatic/mcp",
+  "description": "Unified Lamatic MCP server - manage your org (dev_*), execute deployed flows (graph_*), query Lamatic docs (docs_*), and run AgentKit flows (kit_*) via AI agents.",
   "main": "server.js",
   "files": [
     "server.js",
@@ -10,7 +11,11 @@
     "README.md"
   ],
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "audit:tools": "node scripts/audit-tools.js",
+    "build:chatgpt-plugin": "node scripts/build-chatgpt-plugin.js",
+    "validate:artifacts": "node scripts/validate-artifacts.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": ["mcp", "model-context-protocol", "lamatic", "ai-agent", "claude", "agentkit", "lamatic-ai"],
   "license": "MIT",

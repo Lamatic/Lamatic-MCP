@@ -37,12 +37,27 @@ async function githubApiFetch(url, method = 'GET', body) {
 }
 
 function registerKitTools(server) {
-  // ─── Tier 1 — browse / read ──────────────────────────────────────────
+  const register = (name, title, description, inputSchema, annotations, handler) => {
+    server.registerTool(
+      name,
+      {
+        title,
+        description,
+        inputSchema,
+        annotations: { ...annotations, title },
+      },
+      handler
+    );
+  };
 
-  server.tool(
+  // Tier 1 - browse / read
+
+  register(
     'kit_list',
+    'List AgentKit kits',
     'List all kits, bundles, and templates available in the Lamatic AgentKit repository. No authentication required.',
     {},
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async () => {
       try {
         const registry = await getRegistry();
@@ -64,7 +79,7 @@ function registerKitTools(server) {
             }],
           };
         }
-        // Fallback: registry.json missing/unparseable/unrecognized shape — list kits/ directly
+        // Fallback: registry.json missing/unparseable/unrecognized shape - list kits/ directly
         const names = await listKitDirs();
         return { content: [{ type: 'text', text: JSON.stringify({ kits: names }, null, 2) }] };
       } catch (err) {
@@ -73,10 +88,12 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_get',
-    'Get full details for a single kit — its lamatic.config.ts, README, and list of flows. No authentication required.',
+    'Get AgentKit kit details',
+    'Get details for a single kit, including its lamatic.config.ts, README, and list of flows. No authentication required.',
     { name: z.string().describe('The kit folder name, e.g. "content-generation"') },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ name }) => {
       try {
         const [configRaw, readme, flows] = await Promise.all([
@@ -101,13 +118,15 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_search',
-    'Search kits by type (kit/bundle/template) and/or tag/keyword. No authentication required.',
+    'Search AgentKit kits',
+    'Search kits by type (kit, bundle, or template) and keyword. No authentication required.',
     {
       query: z.string().optional().describe('Free-text keyword to match against name, description, and tags'),
       type: z.enum(['kit', 'bundle', 'template']).optional().describe('Filter by contribution type'),
     },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ query, type }) => {
       try {
         const registry = await getRegistry();
@@ -144,13 +163,15 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_get_flow',
-    'Get the raw .ts source of a specific flow inside a kit. No authentication required.',
+    'Get AgentKit flow source',
+    'Get the raw TypeScript source of a specific flow inside a kit. No authentication required.',
     {
       kitName: z.string().describe('The kit folder name, e.g. "content-generation"'),
       flowName: z.string().describe('The flow file name without .ts, e.g. "generate-week"'),
     },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ kitName, flowName }) => {
       try {
         const flowTs = await getKitFile(kitName, `flows/${flowName}.ts`);
@@ -161,12 +182,14 @@ function registerKitTools(server) {
     }
   );
 
-  // ─── Tier 2 — validate / PR status ───────────────────────────────────
+  // Tier 2 - validate / PR status
 
-  server.tool(
+  register(
     'kit_validate_structure',
-    'Run the same Phase 1 structural checks used in CI (validate-pr.yml) against a local kit folder, before opening a PR. No authentication required.',
+    'Validate local kit structure',
+    'Run Phase 1 structural validation checks against a local kit folder. No authentication required.',
     { kitPath: z.string().describe('Absolute or relative local filesystem path to the kit folder, e.g. "./kits/my-kit"') },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ kitPath }) => {
       try {
         const result = validateKitStructure(kitPath);
@@ -177,10 +200,12 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_check_pr_status',
-    'Check the Phase 1 (structural) and Phase 2 (Studio runtime) validation status and labels on an open AgentKit PR. Requires a GitHub token (kit_auth_login or GITHUB_TOKEN env var) for higher rate limits, but works without one for public PRs at GitHub\'s unauthenticated rate limit.',
+    'Check AgentKit PR status',
+    'Check Phase 1 structural and Phase 2 Studio runtime validation status and labels on an open AgentKit PR.',
     { prNumber: z.number().describe('The AgentKit PR number, e.g. 160') },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ prNumber }) => {
       try {
         const [pr, comments] = await Promise.all([
@@ -217,10 +242,12 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_revalidate_pr',
-    'Trigger a Phase 2 Studio re-validation on an open AgentKit PR by posting the /validate comment. Requires a GitHub token with comment-write access (kit_auth_login or GITHUB_TOKEN env var).',
+    'Trigger AgentKit PR revalidation',
+    'Trigger Phase 2 Studio re-validation on an open AgentKit PR by posting the /validate comment. Requires a GitHub token with comment-write access.',
     { prNumber: z.number().describe('The AgentKit PR number, e.g. 160') },
+    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ prNumber }) => {
       try {
         const token = getGithubToken();
@@ -239,10 +266,12 @@ function registerKitTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'kit_auth_login',
-    'Store a GitHub personal access token for kit_check_pr_status and kit_revalidate_pr. Token needs public_repo scope (or repo scope for private orgs).',
+    'Save GitHub token for kit tools',
+    'Store a GitHub personal access token for AgentKit PR operations in local configuration.',
     { githubToken: z.string().describe('A GitHub personal access token') },
+    { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ githubToken }) => {
       try {
         saveKitConfig({ githubToken });

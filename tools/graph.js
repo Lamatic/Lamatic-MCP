@@ -7,24 +7,41 @@ const {
 const EXECUTABLE_TRIGGERS = ['graphqlNode', 'chatTriggerNode', 'searchTriggerNode', 'webhookTriggerNode'];
 
 function registerGraphTools(server) {
-  server.tool(
+  const register = (name, title, description, inputSchema, annotations, handler) => {
+    server.registerTool(
+      name,
+      {
+        title,
+        description,
+        inputSchema,
+        annotations: { ...annotations, title },
+      },
+      handler
+    );
+  };
+
+  register(
     'graph_auth_login',
-    'Authenticate with Lamatic GraphMCP (only needed if not already configured via environment variables)',
+    'Save GraphMCP credentials',
+    'Store Lamatic GraphMCP API credentials in local configuration.',
     {
-      orgApiKey: z.string().optional().describe('Your org-level API key (lt-org-...) — required for flow discovery'),
+      orgApiKey: z.string().optional().describe('Your org-level API key (lt-org-...) for flow discovery'),
       projectApiKey: z.string().describe('Your project-level API key (lt-mmup-...)'),
-      orgId: z.string().optional().describe('Your organization ID — required for flow discovery'),
+      orgId: z.string().optional().describe('Your organization ID for flow discovery'),
     },
+    { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ orgApiKey, projectApiKey, orgId }) => {
       saveGraphConfig({ orgApiKey, projectApiKey, orgId });
       return { content: [{ type: 'text', text: 'Authenticated successfully!' }] };
     }
   );
 
-  server.tool(
+  register(
     'graph_load_project_flows',
-    'Load all active flows for a project with their input schemas (requires org-level access)',
+    'Load active project flows',
+    'Load all active flows for a project with their input schemas (requires org-level access).',
     { projectId: z.string().describe('The project ID to load flows from') },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ projectId }) => {
       try {
         const [flows, endpoint] = await Promise.all([listActiveFlows(projectId), getProjectEndpoint(projectId)]);
@@ -56,14 +73,16 @@ function registerGraphTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'graph_execute_flow',
-    'Execute a deployed Lamatic flow. If connected via a single-flow integration, flowId can be omitted.',
+    'Execute a deployed flow',
+    'Execute a deployed Lamatic flow with an input payload.',
     {
       projectId: z.string().optional().describe('The project ID (optional if already configured)'),
       flowId: z.string().optional().describe('The flow ID to execute (optional if pre-configured for a single flow)'),
       payload: z.record(z.any()).describe('Input payload matching the flow input schema (e.g. { "prompt": "Hello" })'),
     },
+    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ projectId, flowId, payload }) => {
       try {
         const config = getGraphConfig();
@@ -89,10 +108,12 @@ function registerGraphTools(server) {
     }
   );
 
-  server.tool(
+  register(
     'graph_refresh_flows',
-    'Refresh and list all active flows for a project (requires org-level access)',
+    'Refresh active project flows',
+    'Refresh and list all active flows for a project (requires org-level access).',
     { projectId: z.string().describe('The project ID') },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ projectId }) => {
       try {
         const flows = await listActiveFlows(projectId);

@@ -1,0 +1,10 @@
+{
+  "name": "lamatic",
+  "version": "4.2.0",
+  "description": "Build, deploy, run and debug Lamatic agent flows from Gemini CLI, with answers grounded in the Lamatic docs.",
+  "mcpServers": {
+    "lamatic": {
+      "httpUrl": "https://mcp.lamatic.ai/mcp"
+    }
+  }
+}
