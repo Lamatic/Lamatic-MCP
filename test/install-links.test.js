@@ -54,6 +54,8 @@ test('Directory manifests agree on hosted URL, package name, and version', () =>
   const expectedVersion = '4.2.0';
 
   assert.equal(pkg.mcpName, 'ai.lamatic/mcp');
+  assert.equal(pkg.version, expectedVersion);
+  assert.equal(pkg.private, true);
   assert.equal(serverJson.name, 'ai.lamatic/mcp');
   assert.equal(serverJson.version, expectedVersion);
   assert.equal(serverJson.remotes[0].url, expectedUrl);
@@ -111,13 +113,20 @@ test('Directory metadata meets character, test-case, and formatting constraints'
     'gemini-extension.json',
     'llms-install.md',
     '.github/workflows/publish-mcp-registry.yml',
-    'tools/docs.js',
-    'tools/graph.js',
-    'tools/dev.js',
   ];
 
   for (const relPath of proseFiles) {
     const text = readText(relPath);
     assert.equal(text.includes('\u2014'), false, `${relPath} contains an em dash (U+2014)`);
+  }
+});
+
+test('Legacy 1.x server files are removed', () => {
+  for (const legacyPath of ['server.js', 'tools', 'utils']) {
+    assert.equal(
+      fs.existsSync(path.join(ROOT, legacyPath)),
+      false,
+      `Expected legacy path ${legacyPath} to be removed`
+    );
   }
 });
