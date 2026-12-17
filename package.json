@@ -1,31 +1,32 @@
 {
   "name": "@lamatic/mcp",
-  "version": "1.0.1",
+  "version": "4.2.0",
+  "private": true,
   "mcpName": "ai.lamatic/mcp",
-  "description": "Unified Lamatic MCP server - manage your org (dev_*), execute deployed flows (graph_*), query Lamatic docs (docs_*), and run AgentKit flows (kit_*) via AI agents.",
-  "main": "server.js",
-  "files": [
-    "server.js",
-    "utils/",
-    "tools/",
-    "README.md"
-  ],
+  "description": "Directory-listing manifests, plugins, and tooling for Lamatic MCP (https://mcp.lamatic.ai/mcp).",
   "scripts": {
-    "start": "node server.js",
     "audit:tools": "node scripts/audit-tools.js",
     "build:chatgpt-plugin": "node scripts/build-chatgpt-plugin.js",
     "validate:artifacts": "node scripts/validate-artifacts.js",
     "test": "node --test test/*.test.js"
   },
-  "keywords": ["mcp", "model-context-protocol", "lamatic", "ai-agent", "claude", "agentkit", "lamatic-ai"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "lamatic",
+    "ai-agent",
+    "claude",
+    "agentkit",
+    "lamatic-ai"
+  ],
   "license": "MIT",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "axios": "^1.7.0",
-    "fs-extra": "^11.2.0",
-    "zod": "^3.23.0"
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "zod": "^3.25.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

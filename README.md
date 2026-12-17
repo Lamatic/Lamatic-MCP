@@ -2,7 +2,7 @@
 
 [Connect your assistant](https://lamatic.ai/docs/mcp/lamatic-mcp) · [npm](https://www.npmjs.com/package/@lamatic/mcp) · [Tool reference](https://lamatic.ai/docs/mcp/lamatic-mcp#tools)
 
-**This repository contains the legacy 1.x implementation.** For the current server, connect to Lamatic or install the published npm package. Cloning this repository gives you the older implementation.
+Directory-listing manifests, plugins, rules, skills, and setup docs for the hosted Lamatic MCP server (`https://mcp.lamatic.ai/mcp`) and `@lamatic/mcp`.
 
 ## Install
 

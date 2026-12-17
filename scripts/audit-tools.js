@@ -6,17 +6,36 @@
  * - exactly one of annotations.readOnlyHint or annotations.destructiveHint is true
  */
 
-const path = require('node:path');
+const os = require('node:os');
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
 const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
 
-function parseUrlArg(argv) {
-  const idx = argv.indexOf('--url');
-  if (idx !== -1 && argv[idx + 1]) {
-    return argv[idx + 1];
+const DEFAULT_MCP_URL = 'https://mcp.lamatic.ai/mcp';
+
+function parseTarget(argv) {
+  const urlIdx = argv.indexOf('--url');
+  if (urlIdx !== -1 && argv[urlIdx + 1]) {
+    return { mode: 'http', url: argv[urlIdx + 1] };
   }
-  return process.env.MCP_URL || null;
+
+  const stdioIdx = argv.indexOf('--stdio');
+  if (stdioIdx !== -1) {
+    const rest = argv.slice(stdioIdx + 1);
+    if (rest.length > 0) {
+      return { mode: 'stdio', command: rest[0], args: rest.slice(1) };
+    }
+    // Run outside the repo root so npx resolves the published @lamatic/mcp package
+    // instead of this repository's private listing package.json.
+    return { mode: 'stdio', command: 'npx', args: ['-y', '@lamatic/mcp'], cwd: os.tmpdir() };
+  }
+
+  if (process.env.MCP_COMMAND) {
+    const parts = process.env.MCP_COMMAND.trim().split(/\s+/);
+    return { mode: 'stdio', command: parts[0], args: parts.slice(1) };
+  }
+
+  return { mode: 'http', url: process.env.MCP_URL || DEFAULT_MCP_URL };
 }
 
 async function listAllTools(client) {
@@ -59,23 +78,26 @@ function validateTool(tool) {
 }
 
 async function main() {
-  const mcpUrl = parseUrlArg(process.argv.slice(2));
+  const target = parseTarget(process.argv.slice(2));
   const authToken = process.env.MCP_AUTH_TOKEN || '';
   const client = new Client({ name: 'lamatic-mcp-audit', version: '1.0.0' });
 
   let transport;
   let stderrBuffer = '';
+  let targetLabel;
 
-  if (mcpUrl) {
+  if (target.mode === 'http') {
+    targetLabel = target.url;
     const options = authToken
       ? { requestInit: { headers: { Authorization: `Bearer ${authToken}` } } }
       : undefined;
-    transport = new StreamableHTTPClientTransport(new URL(mcpUrl), options);
+    transport = new StreamableHTTPClientTransport(new URL(target.url), options);
   } else {
-    const serverPath = path.resolve(__dirname, '..', 'server.js');
+    targetLabel = `stdio (${[target.command, ...target.args].join(' ')})`;
     transport = new StdioClientTransport({
-      command: process.execPath,
-      args: [serverPath],
+      command: target.command,
+      args: target.args,
+      cwd: target.cwd,
       stderr: 'pipe',
     });
     if (transport.stderr) {
@@ -84,8 +106,6 @@ async function main() {
       });
     }
   }
-
-  const targetLabel = mcpUrl || 'local stdio (node server.js)';
 
   try {
     await client.connect(transport);
@@ -141,9 +161,9 @@ async function main() {
       err?.name === 'UnauthorizedError' ||
       /401|unauthorized|authorization required/i.test(message);
 
-    if (mcpUrl && isAuthFailure) {
+    if (target.mode === 'http' && isAuthFailure) {
       console.error(
-        `FAIL: ${mcpUrl} rejected unauthenticated requests (OAuth required). ` +
+        `FAIL: ${target.url} rejected unauthenticated requests (OAuth required). ` +
           'Set MCP_AUTH_TOKEN=<bearer_token> to audit the authenticated tool list.'
       );
     } else {
