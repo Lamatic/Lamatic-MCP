@@ -10,11 +10,11 @@ Shared listing metadata and copy for the hosted Lamatic MCP server (`https://mcp
 - **Registry description (max 100 chars for `server.json`)**: Build, deploy, run, and debug Lamatic agent flows and query Lamatic docs from your AI assistant.
 - **Categories**: Developer tools; Productivity / automation
 - **Keywords**: agents, agentic workflows, AI orchestration, low-code, flows, RAG, automation, deploy
-- **Docs**: https://lamatic.ai/docs/mcp (and https://lamatic.ai/docs/mcp/lamatic-mcp)
-- **Website**: TODO(lamatic): confirm website URL (https://lamatic.ai/mcp currently returns HTTP 404; https://lamatic.ai/docs/mcp/lamatic-mcp returns HTTP 200)
-- **Support**: TODO(lamatic): support inbox or support URL
-- **Privacy**: https://lamatic.ai/docs/legal/privacy-policy (https://lamatic.ai/privacy redirects here with HTTP 307)
-- **Terms**: https://lamatic.ai/docs/legal/terms-of-service (https://lamatic.ai/terms redirects here with HTTP 307)
+- **Docs**: https://lamatic.ai/docs/mcp
+- **Website**: https://lamatic.ai
+- **Support**: https://product.lamatic.ai/help
+- **Privacy**: https://lamatic.ai/docs/legal/privacy-policy
+- **Terms**: https://lamatic.ai/docs/legal/terms-of-service
 
 ## Long Description (under 2,000 chars)
 
