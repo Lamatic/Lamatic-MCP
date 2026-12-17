@@ -36,8 +36,8 @@
           "Execute flows and inspect run traces",
           "Manage project D1 tables and VectorDB stores"
         ],
-        "websiteURL": "https://lamatic.ai/docs/mcp/lamatic-mcp",
-        "supportURL": "TODO(lamatic): support page URL",
+        "websiteURL": "https://lamatic.ai",
+        "supportURL": "https://product.lamatic.ai/help",
         "privacyPolicyURL": "https://lamatic.ai/docs/legal/privacy-policy",
         "termsOfServiceURL": "https://lamatic.ai/docs/legal/terms-of-service",
         "defaultPrompt": [
