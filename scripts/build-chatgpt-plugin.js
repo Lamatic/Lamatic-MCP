@@ -12,123 +12,52 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const PLUGIN_DIR = path.join(ROOT_DIR, 'plugins', 'chatgpt');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const OUTPUT_ZIP = path.join(DIST_DIR, 'lamatic-chatgpt-plugin.zip');
-const EXCLUDED_REL_PATHS = new Set(['assets/README.md']);
 
-function walkFiles(dir, baseDir = dir) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    if (entry.name === '.DS_Store') continue;
-    const fullPath = path.join(dir, entry.name);
-    const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/');
-    if (entry.isDirectory()) {
-      files.push(...walkFiles(fullPath, baseDir));
-    } else if (entry.isFile()) {
-      files.push({ fullPath, relPath });
-    }
-  }
-  return files;
-}
-
-function findTodoMarkers(files) {
-  const matches = [];
-  for (const { fullPath, relPath } of files) {
-    if (EXCLUDED_REL_PATHS.has(relPath)) continue;
-    const content = fs.readFileSync(fullPath, 'utf8');
-    const lines = content.split(/\r?\n/);
-    lines.forEach((line, index) => {
-      if (line.includes('TODO(lamatic)')) {
-        matches.push(`${relPath}:${index + 1}: ${line.trim()}`);
-      }
-    });
-  }
-  return matches;
-}
-
-function collectReferencedPaths(pluginManifest) {
-  const openaiExt = pluginManifest?.extensions?.['com.openai'] || {};
-  const iface = openaiExt.interface || {};
-  const candidates = [
-    ['extensions["com.openai"].interface.logo', iface.logo],
-    ['extensions["com.openai"].interface.logoDark', iface.logoDark],
-    ['extensions["com.openai"].interface.composerIcon', iface.composerIcon],
-    ['extensions["com.openai"].interface.composerIconDark', iface.composerIconDark],
-    ['extensions["com.openai"].onboardingSkill', openaiExt.onboardingSkill],
-  ];
-  return candidates.filter(([, value]) => typeof value === 'string' && value.length > 0);
-}
-
+// Package only the two manifests, four brand assets and onboarding skill.
+// Local notes, test data and credentials must never be picked up recursively.
 function main() {
-  const errors = [];
+  // A failed rebuild must not leave a stale upload under the release name.
+  fs.rmSync(OUTPUT_ZIP, { force: true });
+  const entries = ['plugin.json', 'mcp.json'];
+  const pluginRoot = fs.realpathSync(PLUGIN_DIR);
 
-  const pluginJsonPath = path.join(PLUGIN_DIR, 'plugin.json');
-  const mcpJsonPath = path.join(PLUGIN_DIR, 'mcp.json');
-
-  if (!fs.existsSync(pluginJsonPath)) {
-    errors.push('Missing plugins/chatgpt/plugin.json');
-  }
-  if (!fs.existsSync(mcpJsonPath)) {
-    errors.push('Missing plugins/chatgpt/mcp.json');
-  }
-
-  let pluginManifest = null;
-  if (fs.existsSync(pluginJsonPath)) {
-    try {
-      pluginManifest = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'));
-    } catch (err) {
-      errors.push(`Invalid JSON in plugins/chatgpt/plugin.json: ${err.message}`);
+  function readEntry(name) {
+    const file = path.join(pluginRoot, name);
+    if (fs.realpathSync(file) !== file || !fs.statSync(file).isFile()) {
+      throw new Error(`Expected a regular file without symlinks: ${name}`);
     }
+    const content = fs.readFileSync(file);
+    if (content.includes('TODO(lamatic)')) throw new Error(`Unresolved placeholder in ${name}`);
+    return content;
   }
 
-  if (fs.existsSync(mcpJsonPath)) {
-    try {
-      JSON.parse(fs.readFileSync(mcpJsonPath, 'utf8'));
-    } catch (err) {
-      errors.push(`Invalid JSON in plugins/chatgpt/mcp.json: ${err.message}`);
-    }
-  }
-
-  const allFiles = walkFiles(PLUGIN_DIR);
-  const todoMatches = findTodoMarkers(allFiles);
-  for (const match of todoMatches) {
-    errors.push(`Unresolved placeholder in ${match}`);
-  }
-
-  if (pluginManifest) {
-    const referenced = collectReferencedPaths(pluginManifest);
-    for (const [field, relRef] of referenced) {
-      const resolved = path.resolve(PLUGIN_DIR, relRef);
-      const relFromPlugin = path.relative(PLUGIN_DIR, resolved);
-      if (relFromPlugin.startsWith('..') || path.isAbsolute(relFromPlugin)) {
-        errors.push(`${field} escapes plugins/chatgpt/: ${relRef}`);
-        continue;
-      }
-      if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
-        errors.push(`Missing referenced asset for ${field}: ${relRef}`);
-      }
-    }
-  }
-
-  if (errors.length > 0) {
-    console.error('Cannot build ChatGPT plugin archive:');
-    for (const error of errors) {
-      console.error(`- ${error}`);
-    }
-    process.exit(1);
+  const plugin = JSON.parse(readEntry('plugin.json'));
+  JSON.parse(readEntry('mcp.json'));
+  const openai = plugin.extensions?.['com.openai'];
+  const iface = openai?.interface;
+  const references = [
+    [iface?.logo, 'assets/logo.png'],
+    [iface?.logoDark, 'assets/logo-dark.png'],
+    [iface?.composerIcon, 'assets/icon.png'],
+    [iface?.composerIconDark, 'assets/icon-dark.png'],
+    [openai?.onboardingSkill, 'skills/get-started/SKILL.md'],
+  ];
+  for (const [reference, name] of references) {
+    if (reference !== `./${name}`) throw new Error(`Expected plugin.json to reference ./${name}`);
+    readEntry(name);
+    entries.push(name);
   }
 
   fs.mkdirSync(DIST_DIR, { recursive: true });
-  if (fs.existsSync(OUTPUT_ZIP)) {
-    fs.unlinkSync(OUTPUT_ZIP);
-  }
-
-  execFileSync(
-    'zip',
-    ['-r', '-q', OUTPUT_ZIP, '.', '-x', 'assets/README.md', '-x', '**/.DS_Store'],
-    { cwd: PLUGIN_DIR, stdio: 'inherit' }
-  );
+  execFileSync('zip', ['-q', OUTPUT_ZIP, '--', ...entries], { cwd: PLUGIN_DIR, stdio: 'inherit' });
 
   console.log(`Built ${path.relative(ROOT_DIR, OUTPUT_ZIP)}`);
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  fs.rmSync(OUTPUT_ZIP, { force: true });
+  console.error(`Cannot build ChatGPT plugin archive: ${error.message}`);
+  process.exitCode = 1;
+}

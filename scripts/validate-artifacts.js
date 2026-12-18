@@ -111,7 +111,8 @@ async function main() {
     `Schema OK: plugins/chatgpt/mcp.json (base validated against ${mcpSchemaUrl}; extensions["com.openai"].auth verified separately)`
   );
 
-  execFileSync(process.execPath, ['--test', path.join(ROOT, 'test', 'install-links.test.js')], {
+  const tests = fs.readdirSync(path.join(ROOT, 'test')).filter((name) => name.endsWith('.test.js'));
+  execFileSync(process.execPath, ['--test', ...tests.map((name) => path.join(ROOT, 'test', name))], {
     stdio: 'inherit',
   });
 }
