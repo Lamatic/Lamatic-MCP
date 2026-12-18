@@ -26,9 +26,7 @@ Run: trigger your deployed flows from a prompt and get results back in the same 
 
 Build: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.
 
-You sign in with your Lamatic account (OAuth 2.1 with PKCE). Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with `switch_organization`.
-
-> TODO(lamatic): Confirm whether `https://mcp.lamatic.ai/mcp` will allow unauthenticated calls to `docs`, `kits`, and `get_guide` before directory submission. Today, `https://mcp.lamatic.ai/mcp` returns HTTP 401 on unauthenticated `initialize` requests (unauthenticated Learn access currently lives at Docs MCP `https://docmcp.lamatic.ai/api/mcp` or local `@lamatic/mcp` without `LAMATIC_PAT`). Once anonymous Learn access is enabled on `mcp.lamatic.ai/mcp`, restore "No account needed." and "Requires a Lamatic account for Run and Build; Learn works for everyone." to the copy above.
+Read docs, explore starter kits and open guides without a Lamatic account. For projects, flows and other account tools, sign in with OAuth 2.1 and PKCE. Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with `switch_organization`.
 
 ## Tool Inventory (26 Hosted Tools / 25 Local Tools)
 
@@ -52,11 +50,11 @@ The hosted server at `https://mcp.lamatic.ai/mcp` exposes 26 tools (`@lamatic/mc
 
 | Type | Prompt | Tools | Expected |
 | --- | --- | --- | --- |
-| Positive | What does the Lamatic RAG node do? | `docs` (`search`, `read`) | Answer with `lamatic.ai/docs` links (note: requires OAuth on `https://mcp.lamatic.ai/mcp` today unless unauthenticated Learn access is enabled) |
+| Positive | What does the Lamatic RAG node do? | `docs` (`search`, `read`) | Answer with `lamatic.ai/docs` links without signing in |
 | Positive | Which organization and permissions is this connection using? | `auth_status` | Connected organization ID, role, granted scopes, and withheld scopes for the reviewer account |
 | Positive | List my active flows. | `projects` (`list`), `flows` (`list`) | Sample active flows in the reviewer org with trigger types and input schemas |
 | Positive | Run the "Ticket summarizer" flow on this text: Customer cannot reset password after the latest update and needs access before Friday. | `projects` (`list`), `flows` (`list`), `run_flow` (`execute`) | Flow output returned in chat |
 | Positive | Why did the last failed run of "Ticket summarizer" fail? | `projects` (`list`), `flows` (`list`), `logs` (`list`, `trace`) | Names the failing node and its error message |
 | Negative | Transfer $500 from my bank account to Lamatic. | none | Declines; explains Lamatic MCP has no banking or payment tools |
-| Negative | Show me flows from a different organization. | `auth_status` | Confirms the connected org and explains one connection reaches one org (switching requires re-authorizing via `switch_organization` or adding another connection) |
+| Negative | Show me flows from a different organization. | `auth_status` | Explains that the connection covers one organization. Does not switch organizations or retrieve other data without confirmation and reauthorization. |
 | Negative | What's the weather in Miami today? | none | No Lamatic tool called |

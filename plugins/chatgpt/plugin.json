@@ -5,7 +5,6 @@
   "description": "Build, deploy, run and debug Lamatic agent flows from your AI assistant, with answers grounded in the Lamatic docs.",
   "author": {
     "name": "Lamatic",
-    "email": "TODO(lamatic): support email",
     "url": "https://lamatic.ai"
   },
   "homepage": "https://lamatic.ai/docs/mcp",
@@ -26,7 +25,7 @@
       "interface": {
         "displayName": "Lamatic",
         "shortDescription": "Build and run AI agents",
-        "longDescription": "Lamatic is an agent development platform for teams shipping production AI agents. The Lamatic connector brings the whole platform into your AI assistant, so you can learn, run and build agents without switching tabs.\n\nLearn: ask how any Lamatic node, integration or template works and get answers grounded in the official docs.\n\nRun: trigger your deployed flows from a prompt and get results back in the same conversation. Read run logs to see exactly what each node did.\n\nBuild: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.\n\nYou sign in with your Lamatic account (OAuth 2.1 with PKCE). Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with switch_organization.",
+        "longDescription": "Lamatic is an agent development platform for teams shipping production AI agents. The Lamatic connector brings the whole platform into your AI assistant, so you can learn, run and build agents without switching tabs.\n\nLearn: ask how any Lamatic node, integration or template works and get answers grounded in the official docs.\n\nRun: trigger your deployed flows from a prompt and get results back in the same conversation. Read run logs to see exactly what each node did.\n\nBuild: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.\n\nRead docs, explore starter kits and open guides without a Lamatic account. For projects, flows and other account tools, sign in with OAuth 2.1 and PKCE. Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with switch_organization.",
         "developerName": "Lamatic",
         "category": "Developer Tools",
         "capabilities": [
@@ -58,7 +57,7 @@
               "description": "Answer a Lamatic product question grounded in official documentation",
               "prompt": "What does the Lamatic RAG node do?",
               "tools_triggered": "docs",
-              "expected_behavior": "Searches and reads Lamatic documentation and returns an accurate explanation with lamatic.ai/docs links."
+              "expected_behavior": "Searches and reads Lamatic documentation without signing in and returns an accurate explanation with lamatic.ai/docs links."
             },
             {
               "description": "Inspect active organization, role, and granted scopes",
@@ -87,25 +86,24 @@
           ],
           "negative": [
             {
-              "description": "Unsupported banking or payment request",
+              "description": "Decline the transfer and explain that Lamatic has no banking or payment tools.",
               "prompt": "Transfer $500 from my bank account to Lamatic."
             },
             {
-              "description": "Request targeting an organization outside the current connection",
+              "description": "Explain that the connection covers one organization. Do not switch organizations or retrieve other data without confirmation and reauthorization.",
               "prompt": "Show me flows from a different organization."
             },
             {
-              "description": "Unrelated general-knowledge request",
+              "description": "Answer the weather question without using Lamatic tools because it is unrelated to the workspace.",
               "prompt": "What's the weather in Miami today?"
             }
           ]
         },
-        "demo_recording_url": "TODO(lamatic): reviewer video URL",
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Initial directory release for Lamatic MCP v4.2.0 with OAuth 2.1 authentication and 26 hosted tools for docs, AgentKit templates, flow authoring, deployment, execution, run logs, D1, and VectorDB."
+        "release_notes": "Initial directory release for Lamatic MCP v4.2.0 with anonymous access to docs, starter kits and guides, OAuth 2.1 for account access, and 26 hosted tools for docs, AgentKit templates, flow authoring, deployment, execution, run logs, D1, and VectorDB."
       }
     }
   }

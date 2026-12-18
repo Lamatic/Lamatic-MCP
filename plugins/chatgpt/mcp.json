@@ -7,7 +7,7 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth",
+            "type": "mixed",
             "authorizationUrl": "https://auth.lamatic.ai/oauth/authorize",
             "tokenUrl": "https://auth.lamatic.ai/oauth/token",
             "registrationUrl": "https://auth.lamatic.ai/oauth/register",

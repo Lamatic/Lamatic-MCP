@@ -70,7 +70,7 @@ test('Directory manifests agree on hosted URL, package name, and version', () =>
   assert.equal(chatgptMcp.mcpServers.lamatic.url, expectedUrl);
   assert.equal(chatgptMcp.mcpServers.lamatic.type, 'streamable-http');
   assert.deepEqual(chatgptMcp.mcpServers.lamatic.extensions['com.openai'].auth, {
-    type: 'oauth',
+    type: 'mixed',
     authorizationUrl: 'https://auth.lamatic.ai/oauth/authorize',
     tokenUrl: 'https://auth.lamatic.ai/oauth/token',
     registrationUrl: 'https://auth.lamatic.ai/oauth/register',

@@ -1,10 +1,7 @@
 #!/usr/bin/env node
-/**
- * Audit MCP tool definitions returned by tools/list against directory requirements:
- * - tool name is 64 characters or fewer
- * - annotations.title is present and non-empty
- * - exactly one of annotations.readOnlyHint or annotations.destructiveHint is true
- */
+// Check metadata shape only. Review actual side effects and directory eligibility separately.
+// https://claude.com/docs/connectors/building/review-criteria
+// https://developers.openai.com/apps-sdk/app-submission-guidelines
 
 const os = require('node:os');
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
@@ -51,27 +48,32 @@ async function listAllTools(client) {
   return tools;
 }
 
-function validateTool(tool) {
+function validateTool(tool, directory) {
   const issues = [];
   const name = typeof tool.name === 'string' ? tool.name : '';
   const annotations = tool.annotations || {};
 
-  if (!name) {
+  if (!name.trim()) {
     issues.push('missing tool name');
-  } else if (name.length > 64) {
+  } else if (directory === 'claude' && name.length > 64) {
     issues.push(`name length ${name.length} exceeds 64 characters`);
   }
 
-  if (typeof annotations.title !== 'string' || !annotations.title.trim()) {
-    issues.push('missing annotations.title');
+  if (directory === 'claude') {
+    if (![annotations.title, tool.title].some((title) => typeof title === 'string' && title.trim())) {
+      issues.push('missing title');
+    }
+    if (annotations.readOnlyHint !== true && annotations.destructiveHint !== true) {
+      issues.push('Claude expects readOnlyHint or destructiveHint to be true');
+    }
+  } else {
+    // OpenAI explicitly permits false/false for a purely additive write.
+    for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint']) {
+      if (typeof annotations[hint] !== 'boolean') issues.push(`${hint} must be a boolean`);
+    }
   }
-
-  const isReadOnly = annotations.readOnlyHint === true;
-  const isDestructive = annotations.destructiveHint === true;
-  if (!isReadOnly && !isDestructive) {
-    issues.push('must set either readOnlyHint: true or destructiveHint: true');
-  } else if (isReadOnly && isDestructive) {
-    issues.push('cannot set both readOnlyHint: true and destructiveHint: true');
+  if (annotations.readOnlyHint === true && annotations.destructiveHint === true) {
+    issues.push('cannot set both readOnlyHint and destructiveHint to true');
   }
 
   return issues;
@@ -111,50 +113,31 @@ async function main() {
     await client.connect(transport);
     const tools = await listAllTools(client);
 
-    let readOnlyCount = 0;
-    let destructiveCount = 0;
-    let maxNameLength = 0;
-    const failures = [];
-
-    for (const tool of tools) {
-      if (typeof tool.name === 'string' && tool.name.length > maxNameLength) {
-        maxNameLength = tool.name.length;
-      }
-      if (tool.annotations?.readOnlyHint === true) readOnlyCount += 1;
-      if (tool.annotations?.destructiveHint === true) destructiveCount += 1;
-
-      const issues = validateTool(tool);
-      if (issues.length > 0) {
-        failures.push({
-          name: tool.name,
-          annotations: tool.annotations || null,
-          issues,
-        });
-      }
-    }
-
     console.log(`Target: ${targetLabel}`);
     console.log(`Tools audited: ${tools.length}`);
-    console.log(`Read-only: ${readOnlyCount}, Destructive: ${destructiveCount}, Max name length: ${maxNameLength}`);
-
     if (tools.length === 0) {
       console.error('FAIL: server returned 0 tools.');
       process.exitCode = 1;
       return;
     }
 
-    if (failures.length > 0) {
-      console.error(`FAIL: ${failures.length} tool(s) failed directory annotation checks:`);
-      for (const failure of failures) {
-        console.error(
-          `- ${failure.name}: ${failure.issues.join('; ')} (annotations=${JSON.stringify(failure.annotations)})`
-        );
+    for (const directory of ['openai', 'claude']) {
+      const failures = [];
+      const names = new Set();
+      for (const tool of tools) {
+        const issues = validateTool(tool, directory);
+        if (names.has(tool.name)) issues.push('duplicate tool name');
+        names.add(tool.name);
+        if (issues.length) failures.push(`- ${tool.name}: ${issues.join('; ')}`);
       }
-      process.exitCode = 1;
-      return;
+      const label = directory === 'openai' ? 'OpenAI' : 'Claude';
+      if (failures.length) {
+        console.error(`FAIL: ${label} name and annotation format checks (${failures.length} tools)\n${failures.join('\n')}`);
+        process.exitCode = 1;
+      } else {
+        console.log(`PASS: ${label} name and annotation format checks`);
+      }
     }
-
-    console.log('PASS: all tools have valid names, titles, and read/destructive hints.');
   } catch (err) {
     const message = err?.message || String(err);
     const isAuthFailure =
@@ -178,4 +161,5 @@ async function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { validateTool };
