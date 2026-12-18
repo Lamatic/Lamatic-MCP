@@ -59,7 +59,7 @@ function validateOpenAiMcpExtension(mcpManifest) {
   assert.equal(lamatic.headers, undefined, 'plugins/chatgpt/mcp.json must not include headers');
   const auth = lamatic.extensions?.['com.openai']?.auth;
   assert.ok(auth, 'plugins/chatgpt/mcp.json missing extensions["com.openai"].auth');
-  assert.equal(auth.type, 'oauth');
+  assert.equal(auth.type, 'mixed');
   for (const field of ['authorizationUrl', 'tokenUrl', 'registrationUrl']) {
     assert.ok(
       typeof auth[field] === 'string' && auth[field].startsWith('https://'),

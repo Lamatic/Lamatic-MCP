@@ -1,14 +1,16 @@
 ---
 name: get-started
-description: Onboard a user to the Lamatic MCP connection by verifying authentication, reporting organization/role/scopes, suggesting prompts matched to available permissions, and explaining project API key requirements.
+description: Help users explore public Lamatic documentation and starter kits, then connect an account for project tools when needed.
 ---
 
 # Get Started with Lamatic MCP
 
 Follow these steps when helping a user get started with the Lamatic plugin:
 
-1. **Check authentication and scopes**:
-   - Call `auth_status`.
+1. **Start with the user's goal**:
+   - For documentation, templates and guides, use `docs`, `kits` and `get_guide` without sign-in. Skip the account steps and do not call `auth_status` for these requests.
+   - If the user has no specific goal yet, offer a public example such as "Search the Lamatic docs for how the RAG node works."
+   - For account access, call `auth_status` to check authentication and scopes.
    - If the connection is not signed in or returns an authentication error, guide the user through the browser OAuth 2.1 sign-in prompt and explain that each connection selects one Lamatic organization, all or selected projects, and approved scopes.
 2. **Summarize what the connection can access**:
    - Report the connected **Organization ID**, **Role**, **Granted** scopes/tools, and **NOT granted** scopes/tools returned by `auth_status`.

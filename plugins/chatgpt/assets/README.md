@@ -1,6 +1,6 @@
 # ChatGPT / Codex Plugin Assets
 
-Add the four square PNG image files referenced by `plugins/chatgpt/plugin.json` before running `npm run build:chatgpt-plugin`:
+The four transparent PNGs use the [Lamatic brand mark](../../../assets/logo.svg) with a black outline for light themes and a white outline for dark themes.
 
 | File | Purpose | Dimensions | Notes |
 | --- | --- | --- | --- |
