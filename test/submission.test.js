@@ -65,3 +65,12 @@ test('the plugin ZIP contains only declared files and rejects symlinks and place
   fs.symlinkSync(path.join(plugin, 'notes.txt'), skill);
   assert.throws(build, /symlinks/);
 });
+
+test('the root LICENSE file matches the MIT license declared in manifests', () => {
+  const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
+  assert.match(license, /^MIT License\b/);
+  assert.match(license, /Permission is hereby granted, free of charge/);
+  for (const manifest of ['package.json', '.cursor-plugin/plugin.json', 'plugins/chatgpt/plugin.json']) {
+    assert.equal(require(path.join(root, manifest)).license, 'MIT');
+  }
+});
