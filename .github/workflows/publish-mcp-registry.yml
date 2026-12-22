@@ -2,14 +2,24 @@ name: Publish to Official MCP Registry
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-mcp-registry
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+      MCP_PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
 
     steps:
       - name: Checkout repository
@@ -21,6 +31,7 @@ jobs:
           node-version: '20'
 
       - name: Sync server.json version with tag
+        if: github.ref_type == 'tag'
         run: |
           set -euo pipefail
           TAG_VERSION="${GITHUB_REF_NAME#v}"
@@ -45,8 +56,9 @@ jobs:
       - name: Install mcp-publisher
         run: |
           set -euo pipefail
-          curl --fail --location --output mcp-publisher.tar.gz \
-            "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum -c -
           tar -xzf mcp-publisher.tar.gz mcp-publisher
           chmod +x mcp-publisher
           sudo mv mcp-publisher /usr/local/bin/mcp-publisher
@@ -56,14 +68,65 @@ jobs:
       - name: Validate server.json
         run: mcp-publisher validate
 
-      - name: Authenticate with DNS key and publish
-        env:
-          MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+      - name: Check if server.json version is already published
+        id: registry_check
         run: |
           set -euo pipefail
-          if [ -z "$MCP_REGISTRY_PRIVATE_KEY" ]; then
-            echo "MCP_REGISTRY_PRIVATE_KEY secret is not configured."
+          node -e '
+            const fs = require("node:fs");
+            (async () => {
+              const { name, version } = JSON.parse(fs.readFileSync("server.json", "utf8"));
+              if (typeof name !== "string" || !name.trim() || /[\r\n]/.test(name)) {
+                throw new Error("server.json must contain a non-empty single-line name");
+              }
+              if (typeof version !== "string" || !version.trim() || /[\r\n]/.test(version)) {
+                throw new Error("server.json must contain a non-empty single-line version");
+              }
+              const url = `https://registry.modelcontextprotocol.io/v0.1/servers/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}`;
+              const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+              let alreadyPublished;
+              if (res.status === 200) {
+                alreadyPublished = "true";
+                console.log(`${name}@${version} is already published on registry.modelcontextprotocol.io; skipping publish. Bump server.json version to publish updated metadata.`);
+                if (process.env.GITHUB_STEP_SUMMARY) {
+                  fs.appendFileSync(
+                    process.env.GITHUB_STEP_SUMMARY,
+                    `Skipped publish: \`${name}@${version}\` is already published on registry.modelcontextprotocol.io. Bump \`server.json\` version to publish updated metadata.\n`
+                  );
+                }
+              } else if (res.status === 404) {
+                alreadyPublished = "false";
+                console.log(`${name}@${version} is not yet published on registry.modelcontextprotocol.io; will publish.`);
+              } else {
+                const body = await res.text().catch(() => "");
+                throw new Error(`Unexpected registry response for ${url}: HTTP ${res.status} ${res.statusText} ${body}`.trim());
+              }
+              if (process.env.GITHUB_OUTPUT) {
+                fs.appendFileSync(
+                  process.env.GITHUB_OUTPUT,
+                  `already_published=${alreadyPublished}\nserver_name=${name}\nserver_version=${version}\n`
+                );
+              }
+            })().catch((err) => {
+              console.error(err instanceof Error ? err.message : String(err));
+              process.exit(1);
+            });
+          '
+
+      - name: Authenticate with HTTP domain key and publish
+        if: steps.registry_check.outputs.already_published == 'false'
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY || secrets.MCP_PRIVATE_KEY }}
+          SERVER_NAME: ${{ steps.registry_check.outputs.server_name }}
+          SERVER_VERSION: ${{ steps.registry_check.outputs.server_version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "Neither MCP_REGISTRY_PRIVATE_KEY nor MCP_PRIVATE_KEY secret is configured (expected the hex Ed25519 private key matching https://lamatic.ai/.well-known/mcp-registry-auth)."
             exit 1
           fi
-          mcp-publisher login dns --domain lamatic.ai --private-key "$MCP_REGISTRY_PRIVATE_KEY"
+          mcp-publisher login http --domain lamatic.ai
           mcp-publisher publish
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            echo "Published \`${SERVER_NAME}@${SERVER_VERSION}\` to registry.modelcontextprotocol.io." >> "$GITHUB_STEP_SUMMARY"
+          fi
