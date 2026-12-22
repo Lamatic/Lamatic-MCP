@@ -4,6 +4,16 @@
 
 Directory-listing manifests, plugins, rules, skills, and setup docs for the hosted Lamatic MCP server (`https://mcp.lamatic.ai/mcp`) and `@lamatic/mcp`.
 
+## What your assistant can do on your behalf
+
+After you sign in, your assistant can act on your behalf in the projects you authorize. The permissions you grant determine which actions it can take.
+
+- Create, rename, edit or replace flows. Replacing a flow deletes omitted steps and connections. Deploying publishes selected flows. An empty or missing selection republishes every flow in the project.
+- Run code or individual steps, and test, run or retry flows. Even tests can send data to connected services, send messages, write records or delete files. Flow runs, tests and retries incur charges. A retry can repeat an action.
+- Create database tables, add, change or delete rows, create vector collections and update records. Deleting a table or collection permanently deletes all its data.
+- Turn logging on or off after the next deployment. Create a draft model credential or request a link to add or replace a project secret. You enter keys and secret values in Lamatic Studio.
+- Revoke this connection’s access and ask you to sign in again to switch organizations.
+
 ## Install
 
 [![Install MCP Server in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en-US/install-mcp?name=lamatic&config=eyJ1cmwiOiJodHRwczovL21jcC5sYW1hdGljLmFpL21jcCJ9)
