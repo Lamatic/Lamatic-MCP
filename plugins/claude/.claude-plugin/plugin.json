@@ -1,0 +1,12 @@
+{
+  "name": "lamatic",
+  "version": "4.2.1",
+  "description": "Build and publish Lamatic flows. Runs and tests can send messages, change data or delete files through connected services.",
+  "author": {
+    "name": "Lamatic"
+  },
+  "homepage": "https://lamatic.ai/docs/mcp",
+  "repository": "https://github.com/Lamatic/Lamatic-MCP",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://lamatic.ai/docs/legal/privacy-policy"
+}

@@ -18,15 +18,17 @@ Shared listing metadata and copy for the hosted Lamatic MCP server (`https://mcp
 
 ## Long Description (under 2,000 chars)
 
-Lamatic is an agent development platform for teams shipping production AI agents. The Lamatic connector brings the whole platform into your AI assistant, so you can learn, run and build agents without switching tabs.
+Use Lamatic to build, deploy and debug AI agent flows from your assistant. Search the official docs, browse starter kits and read guides without signing in.
 
-Learn: ask how any Lamatic node, integration or template works and get answers grounded in the official docs.
+Sign in with OAuth to list flows, inspect run logs and see which step failed. Choose one organization and all or selected projects. Review or revoke access under Connected apps in Lamatic Studio.
 
-Run: trigger your deployed flows from a prompt and get results back in the same conversation. Read run logs to see exactly what each node did.
+After you sign in, your assistant can act on your behalf in the projects you authorize. The permissions you grant determine which actions it can take.
 
-Build: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.
-
-Read docs, explore starter kits and open guides without a Lamatic account. For projects, flows and other account tools, sign in with OAuth 2.1 and PKCE. Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with `switch_organization`.
+- Create, rename, edit or replace flows. Replacing a flow deletes omitted steps and connections. Deploying publishes selected flows. An empty or missing selection republishes every flow in the project.
+- Run code or individual steps, and test, run or retry flows. Even tests can send data to connected services, send messages, write records or delete files. Flow runs, tests and retries incur charges. A retry can repeat an action.
+- Create database tables, add, change or delete rows, create vector collections and update records. Deleting a table or collection permanently deletes all its data.
+- Turn logging on or off after the next deployment. Create a draft model credential or request a link to add or replace a project secret. You enter keys and secret values in Lamatic Studio.
+- Revoke this connection’s access and ask you to sign in again to switch organizations.
 
 ## Tool Inventory (26 Hosted Tools / 25 Local Tools)
 
