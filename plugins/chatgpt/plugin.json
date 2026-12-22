@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lamatic",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Build, deploy, run and debug Lamatic agent flows from your AI assistant, with answers grounded in the Lamatic docs.",
   "author": {
     "name": "Lamatic",
@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "Lamatic",
         "shortDescription": "Build and run AI agents",
-        "longDescription": "Lamatic is an agent development platform for teams shipping production AI agents. The Lamatic connector brings the whole platform into your AI assistant, so you can learn, run and build agents without switching tabs.\n\nLearn: ask how any Lamatic node, integration or template works and get answers grounded in the official docs.\n\nRun: trigger your deployed flows from a prompt and get results back in the same conversation. Read run logs to see exactly what each node did.\n\nBuild: create, edit, deploy and debug flows in Lamatic Studio by describing what you want. Add model credentials and project secrets on secure Lamatic Studio pages, so keys never pass through the chat.\n\nRead docs, explore starter kits and open guides without a Lamatic account. For projects, flows and other account tools, sign in with OAuth 2.1 and PKCE. Each connection reaches one organization (all projects or selected projects), and you choose the permissions it gets. Manage or revoke connected assistants anytime under Connected apps in Lamatic Studio, or switch organizations with switch_organization.",
+        "longDescription": "Use Lamatic to build, deploy and debug AI agent flows from your assistant. Search the official docs, browse starter kits and read guides without signing in.\n\nSign in with OAuth to list flows, inspect run logs and see which step failed. Choose one organization and all or selected projects. Review or revoke access under Connected apps in Lamatic Studio.\n\nAfter you sign in, your assistant can act on your behalf in the projects you authorize. The permissions you grant determine which actions it can take.\n\n- Create, rename, edit or replace flows. Replacing a flow deletes omitted steps and connections. Deploying publishes selected flows. An empty or missing selection republishes every flow in the project.\n- Run code or individual steps, and test, run or retry flows. Even tests can send data to connected services, send messages, write records or delete files. Flow runs, tests and retries incur charges. A retry can repeat an action.\n- Create database tables, add, change or delete rows, create vector collections and update records. Deleting a table or collection permanently deletes all its data.\n- Turn logging on or off after the next deployment. Create a draft model credential or request a link to add or replace a project secret. You enter keys and secret values in Lamatic Studio.\n- Revoke this connection’s access and ask you to sign in again to switch organizations.",
         "developerName": "Lamatic",
         "category": "Developer Tools",
         "capabilities": [
@@ -63,24 +63,24 @@
               "description": "Inspect active organization, role, and granted scopes",
               "prompt": "Which organization and permissions is this connection using?",
               "tools_triggered": "auth_status",
-              "expected_behavior": "Reports the connected organization ID, user role, granted scopes, and withheld scopes for the reviewer account."
+              "expected_behavior": "Reports the connected organization, user role, granted scopes, and withheld scopes for the reviewer account."
             },
             {
               "description": "List active flows in the reviewer organization",
               "prompt": "List my active flows.",
-              "tools_triggered": "projects, flows",
+              "tools_triggered": "projects, list_flows",
               "expected_behavior": "Lists projects and active flows in the reviewer organization along with trigger types and input schemas."
             },
             {
               "description": "Execute a deployed flow and return its output",
               "prompt": "Run the \"Ticket summarizer\" flow on this text: Customer cannot reset password after the latest update and needs access before Friday.",
-              "tools_triggered": "projects, flows, run_flow",
-              "expected_behavior": "Finds the Ticket summarizer flow, executes it with a schema-matched payload, and returns the flow output in chat."
+              "tools_triggered": "projects, list_flows, execute_flow",
+              "expected_behavior": "Finds Ticket summarizer, confirms the billed run and input, executes the deployed flow and returns the result in chat."
             },
             {
               "description": "Diagnose a failed flow run from execution traces",
               "prompt": "Why did the last failed run of \"Ticket summarizer\" fail?",
-              "tools_triggered": "projects, flows, logs",
+              "tools_triggered": "projects, list_flows, logs",
               "expected_behavior": "Fetches recent logs and the run trace, then identifies the failing node and its error message."
             }
           ],
@@ -103,7 +103,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Initial directory release for Lamatic MCP v4.2.0 with anonymous access to docs, starter kits and guides, OAuth 2.1 for account access, and 26 hosted tools for docs, AgentKit templates, flow authoring, deployment, execution, run logs, D1, and VectorDB."
+        "release_notes": "Version 4.2.1 explains what authorized tools can publish, send, change and delete. Separates flow execution, testing and retries, node and flow lookups, and database reads and writes."
       }
     }
   }
