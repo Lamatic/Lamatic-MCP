@@ -76,7 +76,13 @@ test('Directory manifests agree on hosted URL, package name, and version', () =>
     registrationUrl: 'https://auth.lamatic.ai/oauth/register',
     client: { mode: 'dcr' },
   });
-  assert.equal(chatgptPlugin.version, expectedVersion);
+  const claudePlugin = readJson('plugins/claude/.claude-plugin/plugin.json');
+  assert.equal(chatgptPlugin.version, '4.2.1');
+  assert.equal(claudePlugin.version, chatgptPlugin.version);
+  assert.equal(claudePlugin.name, chatgptPlugin.name);
+  assert.deepEqual(readJson('plugins/claude/.mcp.json'), mcpJson);
+  const skill = 'skills/build-lamatic-flow/SKILL.md';
+  assert.equal(readText('plugins/claude/' + skill), readText(skill));
 });
 
 test('Directory metadata meets character, test-case, and formatting constraints', () => {
@@ -119,6 +125,26 @@ test('Directory metadata meets character, test-case, and formatting constraints'
     const text = readText(relPath);
     assert.equal(text.includes('\u2014'), false, `${relPath} contains an em dash (U+2014)`);
   }
+});
+
+test('Both directories disclose write actions and use the reviewed flow operations', () => {
+  const openai = readJson('plugins/chatgpt/plugin.json').extensions['com.openai'];
+  const copy = readText('listing/COPY.md');
+  const description = openai.interface.longDescription;
+  const disclosure = description.slice(description.indexOf('After you sign in,'));
+  assert.ok(disclosure.includes('send messages'));
+  assert.ok(disclosure.includes('delete files'));
+  assert.ok(disclosure.includes('republishes every flow'));
+  assert.ok(disclosure.includes('incur charges'));
+  assert.ok(copy.includes(description));
+  for (const file of ['README.md', 'plugins/claude/README.md']) {
+    assert.ok(readText(file).includes(disclosure), file);
+  }
+  const tools = openai.review.test_cases.positive.map(c => c.tools_triggered);
+  assert.deepEqual(tools, [
+    'docs', 'auth_status', 'projects, list_flows',
+    'projects, list_flows, execute_flow', 'projects, list_flows, logs',
+  ]);
 });
 
 test('Legacy 1.x server files are removed', () => {

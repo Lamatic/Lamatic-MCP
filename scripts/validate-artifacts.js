@@ -20,6 +20,8 @@ const JSON_FILES = [
   '.mcp.json',
   '.cursor-plugin/plugin.json',
   'gemini-extension.json',
+  'plugins/claude/.claude-plugin/plugin.json',
+  'plugins/claude/.mcp.json',
   'plugins/chatgpt/mcp.json',
   'plugins/chatgpt/plugin.json',
 ];

@@ -69,7 +69,9 @@ If an existing installation resolves to 1.x, use `npx -y @lamatic/mcp@4.2.0`. Re
 - Pass `sessionId` and `userId` to a deployed run and filter `logs` by those IDs.
 - Retry a failed run with `run_flow` and `retry`. Confirm the mode first. Retries are billed and a full retry can repeat side effects.
 
-The hosted server offers 26 tools. Local clients have 25 because the token already identifies a single project.
+## Directory plugins
+
+The [Claude plugin](plugins/claude/) and [ChatGPT plugin](plugins/chatgpt/) use the same hosted URL. These candidates expect individual tools for node and flow lookup, runs, tests, retries and database queries. Check the [expected catalog](listing/COPY.md) against the deployed server before submitting. The published 4.2.0 npm package still uses grouped tool names.
 
 ## Privacy Policy
 
